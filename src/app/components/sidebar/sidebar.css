@@ -1,10 +1,7 @@
 .sidebar {
-width: 230px;
-
-background-color: #1f2937;
-
-padding: 25px 15px;
-
+    width: 230px;
+    background-color: #1f2937;
+    padding: 25px 15px;
 }
 
 .sidebar-nav {
@@ -22,8 +19,32 @@ padding: 25px 15px;
     background-color: #374151;
     text-decoration: none;
     font-size: 15px;
+    white-space: nowrap;
 }
 
 .sidebar-nav a:hover {
     background-color: #4b5563;
+}
+
+.sidebar-nav a.active {
+    background-color: #2563eb;
+}
+
+/* Phone: horizontal scrollable tab bar */
+@media (max-width: 800px) {
+    .sidebar {
+        width: 100%;
+        padding: 10px;
+        box-sizing: border-box;
+        overflow-x: auto;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+    }
+
+    .sidebar-nav a {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
 }

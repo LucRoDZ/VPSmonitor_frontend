@@ -1,68 +1,19 @@
-.notifications-section {
-    margin-bottom: 35px;
-}
+.actions { display: flex; gap: 8px; }
 
-.notification-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+.list { padding: 0; overflow: hidden; }
 
 .notification {
     display: flex;
-    align-items: center;
-    gap: 15px;
-
-    padding: 18px;
-
-    background-color: white;
-
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #f3f4f6;
 }
 
-.notification.unread {
-    border-left: 4px solid #2563eb;
-}
+.notification:last-child { border-bottom: none; }
+.notification.unread { background: #fffbeb; }
 
-.notification-icon {
-    width: 40px;
-    height: 40px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    border-radius: 50%;
-
-    background-color: #eff6ff;
-    color: #2563eb;
-
-    font-weight: bold;
-}
-
-.notification-info {
-    flex: 1;
-}
-
-.notification-info h3 {
-    margin: 0 0 5px;
-
-    font-size: 15px;
-}
-
-.notification-info p {
-    margin: 0 0 5px;
-
-    color: #6b7280;
-
-    font-size: 14px;
-}
-
-.notification-info time {
-    color: #9ca3af;
-
-    font-size: 12px;
-}
+.grow { flex: 1; min-width: 0; }
+.notification h3 { margin: 0 0 4px; font-size: 15px; }
+.notification p { margin: 0; color: #6b7280; font-size: 14px; word-break: break-word; }
+.notification time { color: #9ca3af; font-size: 13px; white-space: nowrap; }

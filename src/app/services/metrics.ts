@@ -35,11 +35,15 @@ export interface Metrics {
 })
 export class MetricsService {
 
-    private apiUrl = 'https://vps-api.amhost.io/api/metrics';
+    private apiUrl = '/api/metrics';
 
     constructor(private http: HttpClient) {}
 
-    getMetrics(server_id: string): Observable<Metrics[]> {
-        return this.http.get<Metrics[]>(`${this.apiUrl}/server/${server_id}`);
+    getMetrics(server_id: string, minutes = 60): Observable<Metrics[]> {
+        return this.http.get<Metrics[]>(`${this.apiUrl}/server/${server_id}`, { params: { minutes } });
+    }
+
+    getLatest(): Observable<{ [serverId: string]: Metrics }> {
+        return this.http.get<{ [serverId: string]: Metrics }>(`${this.apiUrl}/latest`);
     }
 }

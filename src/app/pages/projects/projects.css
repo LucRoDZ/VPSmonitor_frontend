@@ -1,0 +1,87 @@
+.project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.project { padding: 0; overflow: hidden; }
+
+.project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 18px;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    min-width: 0;
+}
+
+.title h2 { margin: 0; font-size: 17px; }
+.title small { display: block; margin-top: 2px; font-size: 12px; }
+
+.chevron { color: #9ca3af; transition: transform 0.15s; display: inline-block; }
+.chevron.closed { transform: rotate(-90deg); }
+
+.project-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.containers { border-top: 1px solid #f3f4f6; }
+
+.container-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.container-row:last-child { border-bottom: none; }
+
+.c-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.c-name { display: flex; align-items: center; gap: 8px; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ports { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.ports code { background: #f3f4f6; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+.c-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.c-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
+.log-tools { display: flex; gap: 6px; align-items: center; }
+.log-tools select { padding: 5px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 13px; }
+
+@media (max-width: 800px) {
+    .container-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .c-stats { flex-direction: row; gap: 14px; }
+    .c-actions { justify-content: flex-start; }
+    .modal { max-height: 95vh; }
+    .modal-header { flex-wrap: wrap; }
+}

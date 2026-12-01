@@ -7,9 +7,16 @@ export interface Server {
     name: string;
     hostname: string;
     ip: string;
+    isLocal: boolean;
     status: 'online' | 'offline';
-    lastSeen: Date | null;
-    createdAt: Date;
+    lastSeen: string | null;
+    createdAt: string;
+}
+
+export interface AddServerResponse {
+    server: Server;
+    agentToken: string;
+    installCommand: string;
 }
 
 @Injectable({
@@ -17,7 +24,7 @@ export interface Server {
 })
 export class ServerService {
 
-    private apiUrl = 'https://vps-api.amhost.io/api/servers';
+    private apiUrl = '/api/servers';
 
     constructor(private http: HttpClient) {}
 
@@ -25,15 +32,19 @@ export class ServerService {
         return this.http.get<Server[]>(this.apiUrl);
     }
 
-    addServer(server: {
-        name: string;
-        hostname: string;
-        ip: string;
-    }): Observable<Server> {
+    getServer(id: string): Observable<Server> {
+        return this.http.get<Server>(`${this.apiUrl}/${id}`);
+    }
 
-        return this.http.post<Server>(
-            this.apiUrl,
-            server
-        );
+    addServer(server: { name: string; hostname: string; ip: string }): Observable<AddServerResponse> {
+        return this.http.post<AddServerResponse>(this.apiUrl, server);
+    }
+
+    regenerateToken(id: string): Observable<{ agentToken: string; installCommand: string }> {
+        return this.http.post<{ agentToken: string; installCommand: string }>(`${this.apiUrl}/${id}/token`, {});
+    }
+
+    deleteServer(id: string): Observable<{ message: string }> {
+        return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`);
     }
 }

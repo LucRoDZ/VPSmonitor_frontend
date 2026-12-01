@@ -1,0 +1,77 @@
+<section>
+    <a routerLink="/dashboard" class="back">← Dashboard</a>
+
+    @if (error()) {
+        <div class="error-box">{{ error() }}</div>
+    }
+
+    @if (server(); as s) {
+        <div class="section-header">
+            <div>
+                <h1 class="page-title"><span class="dot" [class]="s.status"></span> {{ s.name }}</h1>
+                <p>{{ s.hostname }}@if (s.ip) { · {{ s.ip }} } · last report {{ timeAgo(s.lastSeen) }}</p>
+            </div>
+            <div class="ranges">
+                @for (r of ranges; track r.minutes) {
+                    <button class="btn btn-sm" [class.btn-primary]="minutes() === r.minutes" (click)="setRange(r.minutes)">
+                        {{ r.label }}
+                    </button>
+                }
+            </div>
+        </div>
+
+        @if (latest(); as m) {
+            <div class="stats">
+                <div class="card stat"><h3>CPU</h3><p>{{ m.cpu.usage | number:'1.0-1' }}%</p></div>
+                <div class="card stat">
+                    <h3>Memory</h3><p>{{ m.memory.usage | number:'1.0-1' }}%</p>
+                    <small class="muted">{{ formatBytes(m.memory.used) }} / {{ formatBytes(m.memory.total) }}</small>
+                </div>
+                <div class="card stat">
+                    <h3>Disk</h3><p>{{ m.disk.usage | number:'1.0-1' }}%</p>
+                    <small class="muted">{{ formatBytes(m.disk.used) }} / {{ formatBytes(m.disk.total) }}</small>
+                </div>
+                <div class="card stat">
+                    <h3>Load</h3><p>{{ m.load.one | number:'1.2-2' }}</p>
+                    <small class="muted">{{ m.load.five | number:'1.2-2' }} · {{ m.load.fifteen | number:'1.2-2' }}</small>
+                </div>
+            </div>
+        }
+
+        <div class="charts">
+            <div class="card">
+                <h3>CPU usage</h3>
+                <app-line-chart [series]="cpuSeries()" [timestamps]="times()" [max]="100" [format]="pct" />
+            </div>
+            <div class="card">
+                <h3>Memory &amp; disk</h3>
+                <app-line-chart [series]="memDiskSeries()" [timestamps]="times()" [max]="100" [format]="pct" />
+            </div>
+            <div class="card">
+                <h3>Network</h3>
+                <app-line-chart [series]="netSeries()" [timestamps]="netTimes()" [format]="rate" />
+            </div>
+            <div class="card">
+                <h3>Load average</h3>
+                <app-line-chart [series]="loadSeries()" [timestamps]="times()" [format]="loadFmt" />
+            </div>
+        </div>
+
+        @if (!s.isLocal) {
+            <div class="card agent">
+                <h3>Agent</h3>
+                <p class="muted small">This server reports through the VPS Monitor agent.</p>
+                @if (installCommand()) {
+                    <p class="small">Run on the server (as root):</p>
+                    <pre class="command">{{ installCommand() }}</pre>
+                }
+                <div class="agent-actions">
+                    <button class="btn btn-sm" (click)="regenerate()">New install command</button>
+                    <button class="btn btn-sm btn-danger" (click)="remove()">Remove server</button>
+                </div>
+            </div>
+        }
+    } @else if (!error()) {
+        <div class="card empty">Loading…</div>
+    }
+</section>

@@ -1,134 +1,136 @@
 <section class="dashboard">
- 
-    <div class="section-header">
-        <div>
-            <h2>Dashboard</h2>
-            <p>Overview of your servers</p>
-        </div>
-    </div>
- 
- 
+
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Overview of your servers and projects</p>
+
+    @if (error()) {
+        <div class="error-box">{{ error() }}</div>
+    }
+
     <!-- OVERVIEW -->
- 
-    <section class="overview">
- 
-        <div class="overview-cards">
- 
-            <div class="overview-card">
-                <h3>Total Servers</h3>
-                <p> {{ totalServers }}</p>
-            </div>
- 
-            <div class="overview-card">
-                <h3>Online</h3>
-                <p>{{ onlineServers }}</p>
-            </div>
- 
-            <div class="overview-card">
-                <h3>Offline</h3>
-                <p>{{ offlineServers }}</p>
-            </div>
- 
-            <div class="overview-card">
-                <h3>Alerts</h3>
-                <p>2</p>
-            </div>
- 
+    <div class="overview-cards">
+        <div class="card overview-card">
+            <h3>Servers online</h3>
+            <p>{{ onlineServers() }} <span>/ {{ servers().length }}</span></p>
         </div>
- 
-    </section>
- 
- 
+        <a class="card overview-card" routerLink="/projects">
+            <h3>Projects running</h3>
+            <p>{{ runningProjects() }} <span>/ {{ projects().length }}</span></p>
+        </a>
+        <a class="card overview-card" routerLink="/projects">
+            <h3>Containers up</h3>
+            <p>{{ runningContainers() }} <span>/ {{ containers() }}</span></p>
+        </a>
+        <a class="card overview-card" routerLink="/notifications" [class.has-alerts]="unread() > 0">
+            <h3>Unread alerts</h3>
+            <p>{{ unread() }}</p>
+        </a>
+    </div>
+
     <!-- SERVERS -->
- 
-    <section class="servers">
- 
+    <section class="block">
         <div class="section-header">
             <div>
-                <h2>Servers</h2>server
-                <p>Your monitored servers</p>
-
-                <button class="add-server-button" routerLink="/servers/add">
-                    + Add Server
-                </button>
+                <h2>Servers</h2>
+                <p>Click a server for its charts</p>
             </div>
- 
-            <a href="#">View all</a>
+            <a class="btn" routerLink="/servers/add">+ Add server</a>
         </div>
- 
+
         <div class="server-list">
+            @for (server of servers(); track server._id) {
+                <a class="card server-card" [routerLink]="['/servers', server._id]">
+                    <div class="server-info">
+                        <span class="dot" [class]="server.status"></span>
+                        <div>
+                            <h3>{{ server.name }}</h3>
+                            <p class="muted small">{{ server.hostname }}@if (server.ip) { · {{ server.ip }} }</p>
+                        </div>
+                    </div>
 
-            <div class="server-card" *ngFor="let server of servers()">
-
-                <div class="server-info">
-                    <span
-                        class="server-status"
-                        [class]="server.status">
-                    </span>
-
-                    <h3>{{ server.name }}</h3>
-                </div>
-
-                <div class="server-metrics">
-
-                    CPU:
-                    {{ metrics()[server._id]?.cpu?.usage | number:'1.2-2' }}%
-
-                    RAM:
-                    {{ metrics()[server._id]?.memory?.usage | number:'1.2-2' }}%
-
-                </div>
-
-            </div>
-
+                    @if (metrics()[server._id]; as m) {
+                        <div class="server-metrics">
+                            <div class="metric">
+                                <span>CPU <b>{{ m.cpu.usage | number:'1.0-1' }}%</b></span>
+                                <div class="progress"><div [class]="level(m.cpu.usage)" [style.width.%]="m.cpu.usage"></div></div>
+                            </div>
+                            <div class="metric">
+                                <span>RAM <b>{{ m.memory.usage | number:'1.0-1' }}%</b></span>
+                                <div class="progress"><div [class]="level(m.memory.usage)" [style.width.%]="m.memory.usage"></div></div>
+                                <small class="muted">{{ formatBytes(m.memory.used) }} / {{ formatBytes(m.memory.total) }}</small>
+                            </div>
+                            <div class="metric">
+                                <span>Disk <b>{{ m.disk.usage | number:'1.0-1' }}%</b></span>
+                                <div class="progress"><div [class]="level(m.disk.usage)" [style.width.%]="m.disk.usage"></div></div>
+                                <small class="muted">{{ formatBytes(m.disk.used) }} / {{ formatBytes(m.disk.total) }}</small>
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="muted small">
+                            {{ server.status === 'online' ? 'Waiting for metrics…' : 'No data · last seen ' + timeAgo(server.lastSeen) }}
+                        </div>
+                    }
+                </a>
+            } @empty {
+                @if (loaded()) {
+                    <div class="card empty">No servers yet.</div>
+                } @else {
+                    <div class="card empty">Loading…</div>
+                }
+            }
         </div>
- 
     </section>
- 
- 
-    <!-- ALERTS -->
- 
-    <section class="alerts">
- 
-        <div class="section-header">
-            <div>
-                <h2>Recent Alerts</h2>
-                <p>Latest server notifications</p>
-            </div>
- 
-            <a routerLink="/notifications">
-                View all
-            </a>
-        </div>
- 
- 
-        <div class="alert-list">
- 
-            <div class="alert">
- 
-                <div class="alert-info">
-                    <h3>High CPU Usage</h3>
-                    <p>My VPS CPU usage exceeded 80%.</p>
+
+    <div class="two-cols">
+        <!-- PROJECTS -->
+        <section class="block">
+            <div class="section-header">
+                <div>
+                    <h2>Projects</h2>
+                    <p>Docker Compose projects on this VPS</p>
                 </div>
- 
-                <time>10 min ago</time>
- 
+                <a routerLink="/projects">Manage</a>
             </div>
- 
- 
-            <div class="alert">
- 
-                <div class="alert-info">
-                    <h3>Disk Usage Warning</h3>
-                    <p>Web Server disk usage exceeded 75%.</p>
+
+            <div class="card list">
+                @for (p of projects(); track p.name) {
+                    <a class="list-row" routerLink="/projects">
+                        <span class="dot" [class]="p.status"></span>
+                        <span class="grow">{{ p.standalone ? 'Standalone containers' : p.name }}</span>
+                        <span class="muted small">{{ p.running }}/{{ p.total }}</span>
+                        <span class="pill" [class]="p.status">{{ p.status }}</span>
+                    </a>
+                } @empty {
+                    <div class="empty">No Docker containers found.</div>
+                }
+            </div>
+        </section>
+
+        <!-- ALERTS -->
+        <section class="block">
+            <div class="section-header">
+                <div>
+                    <h2>Recent alerts</h2>
+                    <p>Latest events</p>
                 </div>
- 
-                <time>1 hour ago</time>
- 
+                <a routerLink="/notifications">View all</a>
             </div>
- 
-        </div>
- 
-    </section>
- 
+
+            <div class="card list">
+                @for (a of alerts(); track a._id) {
+                    <div class="list-row alert-row">
+                        <span class="pill" [class]="a.level">{{ a.level }}</span>
+                        <div class="grow">
+                            <b>{{ a.title }}</b>
+                            <p class="muted small">{{ a.message }}</p>
+                        </div>
+                        <time class="muted small">{{ timeAgo(a.timestamp) }}</time>
+                    </div>
+                } @empty {
+                    <div class="empty">No alerts. All good.</div>
+                }
+            </div>
+        </section>
+    </div>
+
 </section>

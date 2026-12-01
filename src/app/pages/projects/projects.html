@@ -1,0 +1,125 @@
+<section>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">Docker Compose projects on this VPS · start, stop, restart, read logs</p>
+
+    @if (error()) {
+        <div class="error-box">{{ error() }}</div>
+    }
+
+    @if (!loaded() && !error()) {
+        <div class="card empty">Loading…</div>
+    }
+
+    <div class="project-list">
+        @for (p of projects(); track p.name) {
+            <article class="card project">
+                <header class="project-header">
+                    <button class="title" (click)="toggle(p.name)" [attr.aria-expanded]="!collapsed()[p.name]">
+                        <span class="chevron" [class.closed]="collapsed()[p.name]">▾</span>
+                        <span class="dot" [class]="p.status"></span>
+                        <span>
+                            <h2>{{ p.standalone ? 'Standalone containers' : p.name }}</h2>
+                            @if (p.workingDir) {
+                                <small class="muted mono">{{ p.workingDir }}</small>
+                            }
+                        </span>
+                    </button>
+
+                    <div class="project-actions">
+                        <span class="pill" [class]="p.status">{{ p.running }}/{{ p.total }} up</span>
+                        @if (p.protected) {
+                            <span class="pill info" title="The monitor cannot stop itself">this app</span>
+                        } @else if (!p.standalone) {
+                            @if (p.status !== 'running') {
+                                <button class="btn btn-sm btn-success" [disabled]="isBusy('p:' + p.name)"
+                                        (click)="projectAction(p, 'start')">Start</button>
+                            }
+                            <button class="btn btn-sm" [disabled]="isBusy('p:' + p.name) || p.running === 0"
+                                    (click)="projectAction(p, 'restart')">Restart</button>
+                            <button class="btn btn-sm btn-danger" [disabled]="isBusy('p:' + p.name) || p.running === 0"
+                                    (click)="projectAction(p, 'stop')">Stop</button>
+                        }
+                    </div>
+                </header>
+
+                @if (!collapsed()[p.name]) {
+                    <div class="containers">
+                        @for (c of p.containers; track c.id) {
+                            <div class="container-row">
+                                <div class="c-main">
+                                    <div class="c-name">
+                                        <span class="dot" [class]="c.state"></span>
+                                        <b>{{ c.service || c.name }}</b>
+                                        <span class="pill" [class]="c.state">{{ c.state }}</span>
+                                    </div>
+                                    <div class="muted small">{{ c.status }}</div>
+                                    <div class="muted small mono ellipsis" [title]="c.image">{{ c.image }}</div>
+                                    @if (c.ports.length) {
+                                        <div class="small ports">
+                                            @for (port of c.ports; track port) { <code>{{ port }}</code> }
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="c-stats">
+                                    @if (stats()[c.id]; as s) {
+                                        <span>CPU <b>{{ s.cpu | number:'1.1-1' }}%</b></span>
+                                        <span>RAM <b>{{ formatBytes(s.memUsed) }}</b></span>
+                                    } @else if (c.state === 'running') {
+                                        <span class="muted">…</span>
+                                    }
+                                </div>
+
+                                <div class="c-actions">
+                                    <button class="btn btn-sm" (click)="openLogs(c)">Logs</button>
+                                    @if (!p.protected) {
+                                        @if (c.state !== 'running') {
+                                            <button class="btn btn-sm btn-success" [disabled]="isBusy('c:' + c.id)"
+                                                    (click)="containerAction(c, 'start')">Start</button>
+                                        } @else {
+                                            <button class="btn btn-sm" [disabled]="isBusy('c:' + c.id)"
+                                                    (click)="containerAction(c, 'restart')">Restart</button>
+                                            <button class="btn btn-sm btn-danger" [disabled]="isBusy('c:' + c.id)"
+                                                    (click)="containerAction(c, 'stop')">Stop</button>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+        } @empty {
+            @if (loaded()) {
+                <div class="card empty">No Docker containers on this server.</div>
+            }
+        }
+    </div>
+</section>
+
+@if (logs(); as l) {
+    <div class="modal-backdrop" (click)="closeLogs()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="mono">{{ l.name }}</h3>
+                <div class="log-tools">
+                    <select [(ngModel)]="logTail" (change)="fetchLogs()" aria-label="Lines">
+                        <option [ngValue]="100">100 lines</option>
+                        <option [ngValue]="200">200 lines</option>
+                        <option [ngValue]="500">500 lines</option>
+                        <option [ngValue]="2000">2000 lines</option>
+                    </select>
+                    <button class="btn btn-sm" (click)="fetchLogs()" [disabled]="l.loading">
+                        {{ l.loading ? 'Loading…' : 'Refresh' }}
+                    </button>
+                    <button class="btn btn-sm" (click)="closeLogs()">Close</button>
+                </div>
+            </div>
+            <pre class="logs" #logBox>{{ l.text }}</pre>
+        </div>
+    </div>
+}
+
+@if (toast(); as t) {
+    <div class="toast" [class.error]="t.error">{{ t.text }}</div>
+}

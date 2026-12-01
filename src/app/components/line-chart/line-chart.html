@@ -1,0 +1,23 @@
+<div class="legend">
+    @for (s of paths(); track s.label) {
+        <span><i [style.background]="s.color"></i>{{ s.label }} <b>{{ s.last }}</b></span>
+    }
+</div>
+
+@if (timestamps().length > 1) {
+    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img">
+        @for (g of gridLines(); track $index) {
+            <line [attr.x1]="padLeft" [attr.x2]="width - 8" [attr.y1]="g.y" [attr.y2]="g.y" class="grid" />
+            <text [attr.x]="padLeft - 6" [attr.y]="g.y + 4" class="axis" text-anchor="end">{{ g.label }}</text>
+        }
+        @for (t of timeLabels(); track $index) {
+            <text [attr.x]="t.x" [attr.y]="height - 4" class="axis"
+                  [attr.text-anchor]="$first ? 'start' : $last ? 'end' : 'middle'">{{ t.label }}</text>
+        }
+        @for (s of paths(); track s.label) {
+            <path [attr.d]="s.d" [attr.stroke]="s.color" class="line" />
+        }
+    </svg>
+} @else {
+    <div class="no-data">Collecting data… the first points appear within a minute.</div>
+}

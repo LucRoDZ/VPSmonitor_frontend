@@ -1,11 +1,15 @@
 <header>
     <div class="header-logo">
-        <h1>VPS Monitor</h1>
+        <a routerLink="/dashboard"><h1>VPS Monitor</h1></a>
     </div>
 
     <nav class="header-nav">
-        <a routerLink="/dashboard">Dashboard</a>
-        <a routerLink="/profile">Profile</a>
+        <a routerLink="/notifications" class="bell" title="Alerts">
+            Alerts
+            @if (unread() > 0) {
+                <span class="badge">{{ unread() }}</span>
+            }
+        </a>
 
         <button (click)="logout()">Logout</button>
     </nav>

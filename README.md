@@ -1,5 +1,13 @@
 # VPS Monitor
 
+> **Fork** of [anejm/VPSmonitor_frontend](https://github.com/anejm/VPSmonitor_frontend), wired to a working backend:
+> [LucRoDZ/VPSmonitor_backend](https://github.com/LucRoDZ/VPSmonitor_backend).
+>
+> Changes in this fork: real data on every page (no more mock alerts/profile), relative `/api` URLs served through
+> nginx, server detail page with charts, **Projects** page to start/stop/restart Docker Compose projects and read
+> container logs, alert center, configurable thresholds, remote agent install flow, mobile-friendly layout,
+> Dockerfile + nginx config. Deploy the full stack with the `docker-compose.yml` of the backend repo.
+
 VPS Monitor is a web application for monitoring and visualizing server performance and system metrics through a simple dashboard.
 
 The project was created as a practical full-stack development project, with the frontend providing a centralized interface for viewing server status, system resources and collected monitoring data.

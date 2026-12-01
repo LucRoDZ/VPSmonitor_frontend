@@ -1,62 +1,27 @@
-<section class="notifications-section">
-
+<section>
     <div class="section-header">
         <div>
-            <h2>Notifications</h2>
-            <p>Recent alerts and server events</p>
+            <h1 class="page-title">Notifications</h1>
+            <p>Alerts from thresholds, containers and servers · kept 30 days</p>
+        </div>
+        <div class="actions">
+            <button class="btn btn-sm" (click)="markAllRead()" [disabled]="unread() === 0">Mark all read</button>
+            <button class="btn btn-sm btn-danger" (click)="clear()" [disabled]="alerts().length === 0">Clear</button>
         </div>
     </div>
 
-
-    <div class="notification-list">
-
-        <div class="notification">
-
-            <div>
-                <h3>High CPU Usage</h3>
-                <p>
-                    My VPS CPU usage exceeded 80%.
-                </p>
+    <div class="card list">
+        @for (a of alerts(); track a._id) {
+            <div class="notification" [class.unread]="!a.read && a.level !== 'info'">
+                <span class="pill" [class]="a.level">{{ a.level }}</span>
+                <div class="grow">
+                    <h3>{{ a.title }}</h3>
+                    <p>{{ a.message }}</p>
+                </div>
+                <time [title]="a.timestamp">{{ timeAgo(a.timestamp) }}</time>
             </div>
-
-            <time>
-                10 min ago
-            </time>
-
-        </div>
-
-
-        <div class="notification">
-
-            <div>
-                <h3>Disk Usage Warning</h3>
-                <p>
-                    Web Server disk usage exceeded 75%.
-                </p>
-            </div>
-
-            <time>
-                1 hour ago
-            </time>
-
-        </div>
-
-
-        <div class="notification">
-
-            <div>
-                <h3>Server Online</h3>
-                <p>
-                    Database Server is back online.
-                </p>
-            </div>
-
-            <time>
-                3 hours ago
-            </time>
-
-        </div>
-
+        } @empty {
+            <div class="empty">{{ loaded() ? 'No alerts. All good.' : 'Loading…' }}</div>
+        }
     </div>
-
 </section>

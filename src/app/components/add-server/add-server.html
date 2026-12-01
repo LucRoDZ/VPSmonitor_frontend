@@ -1,68 +1,40 @@
-<div class="add-server-page">
+<section class="add-server-page">
+    <h1 class="page-title">Add server</h1>
+    <p class="page-subtitle">Monitor another Linux server with the lightweight agent</p>
 
-    <h1>Add Server</h1>
-
-    <form (ngSubmit)="addServer()">
-
-        <div class="form-group">
-            <label for="name">Server name</label>
-
-            <input
-                id="name"
-                type="text"
-                [(ngModel)]="name"
-                name="name"
-                placeholder="My VPS"
-                required
-            >
+    @if (created(); as c) {
+        <div class="card">
+            <div class="success-box">Server "{{ c.server.name }}" added.</div>
+            <p>Run this on <b>{{ c.server.hostname }}</b> as root. It installs a small bash agent (systemd service) that
+               sends metrics every 30 seconds:</p>
+            <pre class="command">{{ c.installCommand }}</pre>
+            <p class="muted small">The token is shown only once. You can generate a new one from the server page.</p>
+            <div class="buttons">
+                <button class="btn" type="button" (click)="copy(c.installCommand)">{{ copied() ? 'Copied!' : 'Copy command' }}</button>
+                <a class="btn btn-primary" [routerLink]="['/servers', c.server._id]">Open server</a>
+            </div>
         </div>
+    } @else {
+        <form class="card" (ngSubmit)="addServer()">
+            @if (error()) { <div class="error-box">{{ error() }}</div> }
 
+            <div class="form-group">
+                <label for="name">Server name</label>
+                <input id="name" type="text" [(ngModel)]="name" name="name" placeholder="My other VPS" required>
+            </div>
+            <div class="form-group">
+                <label for="hostname">Hostname</label>
+                <input id="hostname" type="text" [(ngModel)]="hostname" name="hostname" placeholder="srv1946706" required>
+            </div>
+            <div class="form-group">
+                <label for="ip">IP address (optional)</label>
+                <input id="ip" type="text" [(ngModel)]="ip" name="ip" placeholder="203.0.113.10">
+            </div>
 
-        <div class="form-group">
-            <label for="hostname">Hostname</label>
-
-            <input
-                id="hostname"
-                type="text"
-                [(ngModel)]="hostname"
-                name="hostname"
-                placeholder="srv1946706"
-                required
-            >
-        </div>
-
-
-        <div class="form-group">
-            <label for="ip">IP address</label>
-
-            <input
-                id="ip"
-                type="text"
-                [(ngModel)]="ip"
-                name="ip"
-                placeholder="10.8.0.1"
-                required
-            >
-        </div>
-
-
-        <div class="buttons">
-
-            <button
-                type="button"
-                routerLink="/"
-            >
-                Cancel
-            </button>
-
-            <button
-                type="submit"
-            >
-                Add Server
-            </button>
-
-        </div>
-
-    </form>
-
-</div>
+            <div class="buttons">
+                <a class="btn" routerLink="/dashboard">Cancel</a>
+                <button class="btn btn-primary" type="submit">Add server</button>
+            </div>
+        </form>
+    }
+</section>

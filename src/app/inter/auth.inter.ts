@@ -1,7 +1,11 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
+    const router = inject(Router);
     const token = localStorage.getItem('token');
 
     if (token) {
@@ -12,5 +16,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         });
     }
 
-    return next(req);
+    return next(req).pipe(
+        catchError((err: HttpErrorResponse) => {
+            // Expired or invalid session: back to login (but not for the login call itself).
+            if (err.status === 401 && !req.url.includes('/api/auth/login')) {
+                localStorage.removeItem('token');
+                router.navigate(['/login']);
+            }
+            return throwError(() => err);
+        })
+    );
 };

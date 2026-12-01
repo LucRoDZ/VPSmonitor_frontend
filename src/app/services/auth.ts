@@ -18,24 +18,47 @@ export interface AuthResponse {
     token: string;
 }
 
+export interface UserProfile {
+    _id: string;
+    username: string;
+    email: string;
+    createdAt: string;
+}
+
+export interface ProfileUpdate {
+    username?: string;
+    email?: string;
+    currentPassword?: string;
+    newPassword?: string;
+}
+
 @Injectable({
     providedIn: 'root'
 })
 export class AuthService {
 
-    private apiUrl = 'https://vps_api.amhost.io/api/auth';
+    private apiUrl = '/api/auth';
 
     constructor(private http: HttpClient) {}
 
-    register(data: RegisterRequest): Observable<any> {
-        return this.http.post(`${this.apiUrl}/register`, data);
+    status(): Observable<{ registrationOpen: boolean }> {
+        return this.http.get<{ registrationOpen: boolean }>(`${this.apiUrl}/status`);
+    }
+
+    register(data: RegisterRequest): Observable<AuthResponse> {
+        return this.http.post<AuthResponse>(`${this.apiUrl}/register`, data);
     }
 
     login(data: LoginRequest): Observable<AuthResponse> {
-        return this.http.post<AuthResponse>(
-            `${this.apiUrl}/login`,
-            data
-        );
+        return this.http.post<AuthResponse>(`${this.apiUrl}/login`, data);
+    }
+
+    me(): Observable<UserProfile> {
+        return this.http.get<UserProfile>(`${this.apiUrl}/me`);
+    }
+
+    updateMe(data: ProfileUpdate): Observable<AuthResponse> {
+        return this.http.put<AuthResponse>(`${this.apiUrl}/me`, data);
     }
 
     saveToken(token: string): void {

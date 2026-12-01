@@ -1,15 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
-import { ServerService } from '../../services/server';
+import { ServerService, AddServerResponse } from '../../services/server';
+import { errorMessage } from '../../services/format';
 
 @Component({
     selector: 'app-add-server',
-    imports: [
-        FormsModule,
-        RouterLink
-    ],
+    imports: [FormsModule, RouterLink],
     templateUrl: './add-server.html',
     styleUrl: './add-server.css'
 })
@@ -19,27 +17,24 @@ export class AddServer {
     hostname = '';
     ip = '';
 
-    constructor(
-        private serverService: ServerService,
-        private router: Router
-    ) {}
+    created = signal<AddServerResponse | null>(null);
+    error = signal('');
+    copied = signal(false);
+
+    constructor(private serverService: ServerService) {}
 
     addServer(): void {
+        this.error.set('');
+        this.serverService.addServer({ name: this.name, hostname: this.hostname, ip: this.ip }).subscribe({
+            next: r => this.created.set(r),
+            error: err => this.error.set(errorMessage(err, 'Failed to add server'))
+        });
+    }
 
-        const server = {
-            name: this.name,
-            hostname: this.hostname,
-            ip: this.ip
-        };
-
-        this.serverService.addServer(server).subscribe({
-            next: () => {
-                this.router.navigate(['/']);
-            },
-
-            error: (error) => {
-                console.error('Failed to add server:', error);
-            }
+    copy(text: string): void {
+        navigator.clipboard?.writeText(text).then(() => {
+            this.copied.set(true);
+            setTimeout(() => this.copied.set(false), 2000);
         });
     }
 }

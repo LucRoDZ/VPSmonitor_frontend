@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -12,20 +12,34 @@ import { AuthService } from '../../services/auth';
     templateUrl: './login.html',
     styleUrl: './login.css'
 })
-export class Login {
+export class Login implements OnInit {
 
     email = '';
     password = '';
 
-    error = '';
+    error = signal('');
+    loading = signal(false);
+    registrationOpen = signal(false);
 
     constructor(
         private authService: AuthService,
         private router: Router
     ) {}
 
+    ngOnInit(): void {
+        if (this.authService.isLoggedIn()) {
+            this.router.navigate(['/dashboard']);
+            return;
+        }
+        this.authService.status().subscribe({
+            next: s => this.registrationOpen.set(s.registrationOpen),
+            error: () => this.error.set('Cannot reach the API.')
+        });
+    }
+
     login(): void {
-        this.error = '';
+        this.error.set('');
+        this.loading.set(true);
 
         this.authService.login({
             email: this.email,
@@ -33,12 +47,12 @@ export class Login {
         }).subscribe({
             next: (response) => {
                 this.authService.saveToken(response.token);
-
                 this.router.navigate(['/dashboard']);
             },
 
             error: (error) => {
-                this.error = error.error?.error || 'Login failed';
+                this.loading.set(false);
+                this.error.set(error.error?.error || 'Login failed');
             }
         });
     }

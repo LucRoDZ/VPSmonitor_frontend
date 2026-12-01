@@ -1,0 +1,37 @@
+:host { display: block; }
+
+svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.grid { stroke: #e5e7eb; stroke-width: 1; }
+.axis { fill: #9ca3af; font-size: 12px; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 5px;
+}
+
+.no-data {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 14px;
+}

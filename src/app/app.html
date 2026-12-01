@@ -1,14 +1,17 @@
-<app-header></app-header>
+@if (showChrome()) {
+    <app-header></app-header>
 
-<div class="app-layout">
-    <app-sidebar></app-sidebar>
+    <div class="app-layout">
+        <app-sidebar></app-sidebar>
 
-    <main>
-        <router-outlet></router-outlet>
-    </main>
-</div>
+        <main>
+            <router-outlet></router-outlet>
+        </main>
+    </div>
 
-<footer>
-    <p>VPS Monitor</p>
-    <p>© 2026 VPS Monitor</p>
-</footer>
+    <footer>
+        <p>VPS Monitor</p>
+    </footer>
+} @else {
+    <router-outlet></router-outlet>
+}

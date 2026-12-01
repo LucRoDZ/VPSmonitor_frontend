@@ -32,11 +32,11 @@ export interface Networks {
 })
 export class NetworksService {
 
-    private apiUrl = 'https://vps-api.amhost.io/api/network';
+    private apiUrl = '/api/network';
 
     constructor(private http: HttpClient) {}
 
-    getNetworks(server_id: string): Observable<Networks[]> {
-        return this.http.get<Networks[]>(`${this.apiUrl}/server/${server_id}`);
+    getNetworks(server_id: string, minutes = 60): Observable<Networks[]> {
+        return this.http.get<Networks[]>(`${this.apiUrl}/server/${server_id}`, { params: { minutes } });
     }
 }

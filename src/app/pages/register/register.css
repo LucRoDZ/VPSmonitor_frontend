@@ -1,9 +1,9 @@
 .auth-container {
-    min-height: calc(100vh - 80px);
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #f3f4f6;
+    background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
     padding: 20px;
 }
 
@@ -86,3 +86,23 @@ button:hover {
 .bottom-text a:hover {
     text-decoration: underline;
 }
+.error {
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    border-radius: 6px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 14px;
+}
+
+.hint {
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 14px;
+}
+
+button:disabled { opacity: 0.6; cursor: wait; }
